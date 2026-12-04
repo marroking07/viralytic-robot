@@ -616,6 +616,7 @@ jobs:
           Style: Context,${FONT},40,&H00FFFFFF,&H00FFFFFF,&H00000000,&HB4000000,-1,0,0,0,100,100,0,0,3,14,0,2,90,90,${H - videoTop + 26},1
           Style: Cap,${FONT},74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,6,2,8,60,60,${capY},1
           Style: Credit,${FONT},38,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,3,2,2,60,60,120,1
+          Style: Cta,${FONT},54,&H00FFFFFF,&H00FFFFFF,&H001F1FD0,&H80000000,-1,0,0,0,100,100,0,0,3,18,0,2,70,70,190,1
 
           [Events]
           Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -629,6 +630,12 @@ jobs:
             if (m.context) ev.push(`Dialogue: 3,${assTime(0.2)},${assTime(Math.min(dur, 4.6))},Context,,0,0,0,,{\\fad(150,250)}CONTEXTO: ${assEscape(m.context)}`);
             ev.push(...captionEvents(words, dur));
             ev.push(`Dialogue: 2,${assTime(0)},${assTime(dur)},Credit,,0,0,0,,${assEscape(credit)}`);
+            // Últimos 2.6 s: invitación a seguir el canal (no alarga el clip, solo es texto encima).
+            try {
+              const quien = String(credit || '').replace(/^Clip de /, '').split(' · ')[0].trim();
+              const cta = quien && !/su creador/i.test(quien) ? `SÍGUEME PARA MÁS DE ${quien.toUpperCase()}` : 'SÍGUEME PARA MÁS CLIPS';
+              if (dur > 8) ev.push(`Dialogue: 4,${assTime(Math.max(0, dur - 2.6))},${assTime(dur)},Cta,,0,0,0,,{\\fad(180,0)\\t(0,200,\\fscx106\\fscy106)\\t(200,360,\\fscx100\\fscy100)}${assEscape(cta)}`);
+            } catch {}
             return head + ev.join('\n') + '\n';
           }
 
